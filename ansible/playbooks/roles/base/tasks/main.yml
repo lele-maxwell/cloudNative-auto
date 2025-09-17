@@ -50,10 +50,15 @@
     enabled: yes
   become: yes
 
-- name: Ensure registry.local is in /etc/hosts
-  lineinfile:
-    path: /etc/hosts
-    create: yes
-    line: "{{ hostvars['k3s-server']['ansible_host'] }}  {{ registry_host }}"
-    state: present
+- name: Ensure cluster hostnames are in /etc/hosts
   become: yes
+  blockinfile:
+    path: /etc/hosts
+    marker: "# {mark} ANSIBLE MANAGED BLOCK for K3s Services"
+    block: |
+      {{ hostvars['k3s-server']['ansible_host'] }} {{ registry_host }}
+      {{ hostvars['k3s-server']['ansible_host'] }} gitea.local
+      {{ hostvars['k3s-server']['ansible_host'] }} keycloak.local
+      {{ hostvars['k3s-server']['ansible_host'] }} drone.local
+      {{ hostvars['k3s-server']['ansible_host'] }} argocd.local
+      {{ hostvars['k3s-server']['ansible_host'] }} linkerd.local

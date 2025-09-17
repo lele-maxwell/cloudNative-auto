@@ -1,0 +1,21 @@
+---
+- hosts: host_machine
+  become: true
+  gather_facts: false
+  vars:
+    services:
+      - gitea.local
+      - keycloak.local
+      - drone.local
+      - argocd.local
+      - linkerd.local
+      - registry.local
+  tasks:
+    - name: Update /etc/hosts on the host machine for K3s services
+      blockinfile:
+        path: /etc/hosts
+        marker: "# {mark} ANSIBLE MANAGED BLOCK for K3s Cluster"
+        block: |
+          {% for service in services %}
+          {{ hostvars['k3s-server']['ansible_host'] }} {{ service }}
+          {% endfor %}

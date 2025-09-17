@@ -20,5 +20,10 @@ for VM in "${VM_NAMES[@]}"; do
     echo "${VM} ansible_host=${VM_IP} ansible_user=ubuntu ansible_ssh_private_key_file=${KEY_PATH}" >> ansible/inventory.ini
 done
 
+# Add the host machine to the inventory using existing variables
+echo "" >> ansible/inventory.ini
+echo "[host_machine]" >> ansible/inventory.ini
+echo "${HOST_IP} ansible_user=${HOST_USER} ansible_ssh_private_key_file=${KEY_PATH}" >> ansible/inventory.ini
+
 echo "Inventory generated at ansible/inventory.ini:"
 cat ansible/inventory.ini

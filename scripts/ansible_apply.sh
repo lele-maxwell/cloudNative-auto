@@ -15,4 +15,10 @@ ansible-playbook -i "$INVENTORY" "$PRE_TASKS_PLAYBOOK"
 echo "Running all roles via site.yml..."
 ansible-playbook -i "$INVENTORY" "$SITE_PLAYBOOK"
 
+# New playbook for updating the host machine's /etc/hosts
+HOST_DNS_PLAYBOOK="ansible/playbooks/update_host_dns.yml"
+
+echo "Updating host machine's /etc/hosts for cluster access..."
+ansible-playbook -i "$INVENTORY" "$HOST_DNS_PLAYBOOK"
+
 echo "All tasks completed successfully."
