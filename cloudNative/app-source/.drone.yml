@@ -1,0 +1,46 @@
+kind: pipeline
+type: kubernetes
+name: build-and-push
+
+steps:
+  # Build Rust binary
+  - name: build
+    image: rust:latest
+    commands:
+      - cargo build --release
+
+  # Build + push Docker image with Kaniko
+  - name: publish
+    image: gcr.io/kaniko-project/executor:debug
+    commands:
+      - /kaniko/executor --context=/drone/src --context-sub-path=target/release-bin --dockerfile=/drone/src/Dockerfile --destination=10.223.54.176:5000/task-api:${DRONE_COMMIT_SHA} --destination=10.223.54.176:5000/task-api:latest --insecure --skip-tls-verify --no-push-cache --snapshotMode=redo --verbosity=debug --skip-unused-stages
+
+  # Validate image in local registry
+  - name: validate
+    image: alpine:latest
+    commands:
+      - sh -c "echo 'Installing curl...'"
+      - apk add --no-cache curl
+      - sh -c "echo 'Listing images in local registry...'"
+      - sh -c "curl -s http://10.223.54.176:5000/v2/_catalog"
+
+  # Update infra repo with new image tag
+  - name: update-infra
+    image: alpine/git
+    commands:
+      - |
+        git clone http://gitea.local/lele-maxwell/infra /infra
+        cd /infra/app
+        sed -i "s|image:.*|image:registry.local:5000/task-api:${DRONE_COMMIT_SHA}|g" deployment-service.yaml
+        git config user.email "leleivanlele22@gmail.com"
+        git config user.name "lele-maxwell"
+        git add .
+        git commit -m "Update task-api image for ${DRONE_COMMIT_SHA}"
+        git push http://lele-maxwell:0fbbdd91cad3100e22bce8fe8114ee013fb03fb6@gitea.local/lele-maxwell/infra main
+        
+trigger:
+  branch:
+    - main
+  event:
+    - push
+    - custom

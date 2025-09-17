@@ -1,0 +1,28 @@
+{
+  "realm": "myrealm",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "myclient",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "pre-generated-secret",
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://myapp.local/*"]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "email": "admin@gitea.local",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123"
+        }
+      ],
+      "realmRoles": ["admin"]
+    }
+  ]
+}

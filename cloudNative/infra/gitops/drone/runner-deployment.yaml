@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: drone-runner-kube
+  namespace: drone
+  labels:
+    app: drone-runner-kube
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: drone-runner-kube
+  template:
+    metadata:
+      labels:
+        app: drone-runner-kube
+    spec:
+      serviceAccountName: drone-runner
+      containers:
+        - name: drone-runner-kube
+          image: registry.local:5000/drone/drone-runner-kube:1.0.0-rc.5
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DRONE_RPC_PROTO
+              value: "http"
+            - name: DRONE_RPC_HOST
+              value: "drone:80"
+            - name: DRONE_RPC_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: drone-secret
+                  key: DRONE_RPC_SECRET
+            - name: DRONE_RUNNER_NAME
+              value: "kube-runner"
+            - name: DRONE_RUNNER_CAPACITY
+              value: "3"
+            - name: DRONE_RUNNER_PRIVILEGED
+              value: "true"
+            - name: DRONE_NAMESPACE_DEFAULT
+              value: "drone"
+            - name: DRONE_KUBE_DELETE_JOB
+              value: "false"              # force builds to run in drone namespace
+            - name: DRONE_KUBE_DELETE_JOB
+              value: "false"             # keep job pods after they finish
+            - name: DRONE_LOGS_DEBUG
+              value: "true"              # more verbose logging
+            - name: DRONE_LOGS_TRACE
+              value: "true"              # trace-level logging
+            - name: DRONE_LOGS_PRETTY
+              value: "true"
+            - name: DRONE_LOGS_COLOR
+              value: "true"

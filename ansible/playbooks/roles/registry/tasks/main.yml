@@ -1,0 +1,35 @@
+- name: Create registry data dir
+  when: inventory_hostname == "k3s-server"
+  file:
+    path: /var/lib/registry
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: '0755'
+  become: yes
+
+- name: Run local registry
+  when: inventory_hostname == "k3s-server"
+  community.docker.docker_container:
+    name: registry
+    image: registry:2
+    state: started
+    restart_policy: always
+    published_ports:
+      - "{{ registry_port }}:5000"
+    volumes:
+      - /var/lib/registry:/var/lib/registry
+
+- name: Pre-pull, tag, and push images to local registry
+  when: inventory_hostname == "k3s-server"
+  shell: |
+    set -e
+    SRC_IMAGE="{{ item }}"
+    IMAGE_PATH=$(echo "$SRC_IMAGE" | cut -d'/' -f2-)
+    DST_IMAGE="{{ registry_host }}:{{ registry_port }}/$IMAGE_PATH"
+    docker pull "$SRC_IMAGE"
+    docker tag "$SRC_IMAGE" "$DST_IMAGE"
+    docker push "$DST_IMAGE"
+  args:
+    executable: /bin/bash
+  loop: "{{ prepull_images | default([]) }}"

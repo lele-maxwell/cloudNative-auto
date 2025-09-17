@@ -1,0 +1,10 @@
+- hosts: k3s_nodes
+  become: true
+  roles:
+    - base
+    - registry
+    - k3s
+    - cn
+
+
+

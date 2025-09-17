@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gitea
+  namespace: gitops
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gitea
+  template:
+    metadata:
+      labels:
+        app: gitea
+    spec:
+      containers:
+      - name: gitea
+        image: registry.local:5000/gitea:1.22.3
+        ports:
+        - containerPort: 3000
+          name: http
+        - containerPort: 22
+          name: ssh
+        env:
+        - name: GITEA_ADMIN_USER
+          value: "admin"
+        - name: GITEA_ADMIN_PASSWORD
+          value: "admin123"
+        - name: GITEA_ADMIN_EMAIL
+          value: "admin@gitea.local"
+        - name: USER_UID
+          value: "1000"
+        - name: USER_GID
+          value: "1000"
+        volumeMounts:
+        - name: gitea-data
+          mountPath: /data
+      volumes:
+      - name: gitea-data
+        hostPath:
+          path: /mnt/gitea-data   # Folder on the node where repos will be stored
+          type: DirectoryOrCreate
+---
+apiVersion: v1 
+kind: Service
+metadata:
+  name: gitea
+  namespace: gitops
+spec:
+  selector:
+    app: gitea
+  ports:
+  - port: 3000
+    targetPort: 3000
+    name: http
+  - port: 22
+    targetPort: 22
+    name: ssh

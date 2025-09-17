@@ -1,0 +1,22 @@
+- name: Add host keys for all k3s nodes
+  hosts: localhost
+  gather_facts: false
+  tasks:
+
+    - name: Gather K3s node IPs
+      set_fact:
+        k3s_nodes_ips: "{{ groups['k3s_nodes'] | map('extract', hostvars, ['ansible_host']) | list }}"
+
+    - name: Debug IPs
+      debug:
+        var: k3s_nodes_ips
+
+    - name: Scan and add host keys to known_hosts
+      shell: |
+        for ip in {{ k3s_nodes_ips | join(' ') }}; do
+          ssh-keygen -R $ip 2>/dev/null || true
+          ssh-keyscan -H $ip >> ~/.ssh/known_hosts 2>/dev/null
+        done
+      delegate_to: localhost
+      changed_when: false
+  

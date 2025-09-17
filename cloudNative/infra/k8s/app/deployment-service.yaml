@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp
+  namespace: myapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+    spec:
+      # Map keycloak.local to the Keycloak service IP
+      hostAliases:
+        - ip: 10.43.229.113  # <-- replace with your keycloak service cluster IP
+          hostnames:
+            - "keycloak.local"
+      containers:
+        - name: myapp
+          image: registry.local:5000/task-api:ff7b85c979e30cb897c593d9c5312ae744a75c0e
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: app-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp
+  namespace: myapp
+spec:
+  selector:
+    app: myapp
+  ports:
+    - port: 80
+      targetPort: 3000

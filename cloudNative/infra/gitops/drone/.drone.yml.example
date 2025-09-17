@@ -1,0 +1,58 @@
+kind: pipeline
+type: kubernetes
+name: build-and-push
+
+steps:
+  #  Build Rust binary
+  - name: build
+    image: rust:latest
+    commands:
+      - cargo build --release
+
+  #  Build + push Docker image with Kaniko
+  - name: publish
+    image: gcr.io/kaniko-project/executor:debug
+    commands:
+      - /kaniko/executor --context=/drone/src --context-sub-path=target/release-bin --dockerfile=/drone/src/Dockerfile --destination=10.223.54.176:5000/task-api:${DRONE_COMMIT_SHA} --destination=10.223.54.176:5000/task-api:latest --insecure --skip-tls-verify --no-push-cache --snapshotMode=redo --verbosity=debug --skip-unused-stages
+
+  #  Validate image in local registry
+  - name: validate
+    image: alpine:latest
+    commands:
+      - sh -c "echo 'Installing curl...'"
+      - apk add --no-cache curl
+      - sh -c "echo 'Listing images in local registry...'"
+      - sh -c "curl -s http://10.223.54.176:5000/v2/_catalog"
+   
+  # 4. Update infra repo with new image tag
+  - name: update-infra
+    image: alpine/git
+    commands:
+      # Clone the infra repo
+      - git clone http://gitea.local/myorg/infra /infra
+
+      # Go to the app deployment folder
+      - cd /infra/k8s/app
+
+      # Update the image tag dynamically
+      - sed -i "s|image: .*|image: registry.local:5000/task-api:${DRONE_COMMIT_SHA}|g" deployment-service.yaml
+
+      # Configure Git user
+      - git config user.email "drone@ci.local"
+      - git config user.name "Drone CI"
+
+      # Commit and push changes
+      - git add .
+      - git commit -m "Update task-api image for ${DRONE_COMMIT_SHA}"
+      - git push http://gitea.local/myorg/infra main
+
+
+
+trigger:
+  branch:
+    - main
+  event:
+    - push
+    - custom
+
+

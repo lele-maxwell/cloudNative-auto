@@ -1,0 +1,146 @@
+---
+# K3s role tasks (server + agent + registry)
+
+# -----------------------------
+# 1️⃣ Common setup (all nodes)
+# -----------------------------
+
+- name: Create directory for K3s artifacts
+  file:
+    path: /etc/rancher/k3s
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  become: true
+
+- name: Copy K3s binary
+  copy:
+    src: k3s
+    dest: /usr/local/bin/k3s
+    mode: '0755'
+  become: true
+
+- name: Create K3s data directory
+  file:
+    path: /var/lib/rancher/k3s
+    state: directory
+    mode: '0755'
+  become: true
+
+# -----------------------------
+# 2️⃣ Server setup
+# -----------------------------
+- name: Install systemd unit for K3s server
+  when: inventory_hostname == "k3s-server"
+  copy:
+    dest: 
+    content: |
+      [Unit]
+      Description=Lightweight Kubernetes
+      Documentation=https://k3s.io
+      After=network.target
+
+      [Service]
+      ExecStart=/usr/local/bin/k3s server --disable-agent
+      Restart=always
+      RestartSec=5s
+
+      [Install]
+      WantedBy=multi-user.target
+  become: true
+
+- name: Reload systemd
+  systemd:
+    daemon_reload: true
+  become: true
+
+- name: Enable and start K3s server
+  when: inventory_hostname == "k3s-server"
+  systemd:
+    name: k3s
+    enabled: true
+    state: started
+  become: true
+
+- name: Wait for node-token file to exist
+  when: inventory_hostname == "k3s-server"
+  wait_for:
+    path: /var/lib/rancher/k3s/server/node-token
+    state: present
+    delay: 2
+    timeout: 120
+  become: true
+
+- name: Read server node-token
+  when: inventory_hostname == "k3s-server"
+  shell: cat /var/lib/rancher/k3s/server/node-token
+  register: server_token
+  become: true
+
+- name: Make server token available to all hosts
+  when: inventory_hostname == "k3s-server"
+  add_host:
+    name: k3s-server
+    k3s_server_token: "{{ server_token.stdout }}"
+
+- name: Save node-token copy locally on server
+  when: inventory_hostname == "k3s-server"
+  copy:
+    dest: /etc/rancher/k3s/server_node_token
+    content: "{{ server_token.stdout }}"
+    owner: root
+    group: root
+    mode: '0600'
+  become: true
+
+# -----------------------------
+# 3️⃣ Agent setup
+# -----------------------------
+- name: Install systemd unit for K3s agent
+  when: inventory_hostname != "k3s-server"
+  copy:
+    dest: /etc/systemd/system/k3s-agent.service
+    content: |
+      [Unit]
+      Description=Lightweight Kubernetes Agent
+      Documentation=https://k3s.io
+      After=network.target
+
+      [Service]
+      ExecStart=/usr/local/bin/k3s agent \
+        --server https://{{ hostvars['k3s-server']['ansible_host'] }}:6443 \
+        --token {{ hostvars['k3s-server'].k3s_server_token }} \
+        --node-label role=worker
+      Restart=always
+      RestartSec=5s
+
+      [Install]
+      WantedBy=multi-user.target
+  become: true
+
+- name: Reload systemd on agent
+  when: inventory_hostname != "k3s-server"
+  systemd:
+    daemon_reload: true
+  become: true
+
+- name: Enable and start K3s agent service
+  when: inventory_hostname != "k3s-server"
+  systemd:
+    name: k3s-agent
+    enabled: true
+    state: restarted
+  become: true
+
+# -----------------------------
+# 4️⃣ Registry configuration
+# -----------------------------
+- name: Write registries.yaml
+  template:
+    src: registries.yaml.j2
+    dest: /etc/rancher/k3s/registries.yaml
+    owner: root
+    group: root
+    mode: '0644'
+  become: true

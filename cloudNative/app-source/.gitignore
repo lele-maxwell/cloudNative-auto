@@ -1,0 +1,23 @@
+# Rust/Cargo build files
+target/
+Cargo.lock
+**/*.rs.bk
+
+# Package manager files
+**/*.lock
+
+# IDE / editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*.swn
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+
+# OS generated files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: myapp-db
+  namespace: cnpg-sys
+spec:
+  instances: 1
+  imageName: registry.local:5000/postgresql:16.2
+  bootstrap:
+    initdb:
+      database: mydatabase
+      owner: postgres
+      secret:
+        name: db-credentials
+  storage:
+    size: 1Gi

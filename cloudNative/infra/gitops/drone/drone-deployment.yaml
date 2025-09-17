@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: drone-server
+  namespace: drone
+  labels:
+    app: drone
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: drone
+  template:
+    metadata:
+      labels:
+        app: drone
+    spec:
+      # Keep hostAliases for internal pod DNS resolution
+      hostAliases:
+      - ip: "10.43.167.3"        # replace with the ClusterIP of the Drone service
+        hostnames:
+        - "drone.local"
+      containers:
+      - name: drone
+        image: registry.local:5000/drone/drone:2
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: drone-data
+          mountPath: /data
+        envFrom:
+        - secretRef:
+            name: drone-secret
+        env:
+        - name: DRONE_GITEA_SERVER
+          value: "http://gitea.local"
+        - name: DRONE_SERVER_HOST
+          value: "drone.local"
+        - name: DRONE_SERVER_PROTO
+          value: "http"
+        - name: DRONE_DATABASE_DRIVER
+          value: "sqlite3"
+        - name: DRONE_DATABASE_DATASOURCE
+          value: "/data/drone.sqlite3"
+        - name: DRONE_USER_CREATE
+          value: "username:lele-maxwell,admin:true"
+      volumes:
+      - name: drone-data
+        persistentVolumeClaim:
+          claimName: drone-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: drone
+  namespace: drone
+spec:
+  selector:
+    app: drone
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80
+  type: ClusterIP
