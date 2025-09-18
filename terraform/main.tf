@@ -12,13 +12,13 @@ provider "null" {}
 
 # Host connection info (host = machine where Multipass is installed)
 variable "host_user" { default = "maxwell" }
-variable "host_ip"   { default = "192.168.4.183" }
+variable "host_ip"   { default = "192.168.1.115" }
 
 # VMs to create: name -> specs
 variable "vm_specs" {
   default = {
     "k3s-server" = { cpus = 2, mem = "2G", disk = "10G" }
-    "k3s-agent1" = { cpus = 2, mem = "3G", disk = "10G" }
+    "k3s-agent1" = { cpus = 4, mem = "5G", disk = "25G" }
   }
 }
 

@@ -9,7 +9,7 @@
 
 - name: Install base packages
   apt:
-    name: [ curl, ca-certificates, apt-transport-https, gnupg, chrony, jq ]
+    name: [ curl, ca-certificates, apt-transport-https, gnupg, chrony, jq, rsync ]
     state: present
   become: yes
 

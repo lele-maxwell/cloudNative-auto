@@ -13,6 +13,8 @@ spec:
       labels:
         app: gitea
     spec:
+      securityContext:
+        fsGroup: 1000
       containers:
       - name: gitea
         image: registry.local:5000/gitea:1.22.3
@@ -22,12 +24,6 @@ spec:
         - containerPort: 22
           name: ssh
         env:
-        - name: GITEA_ADMIN_USER
-          value: "admin"
-        - name: GITEA_ADMIN_PASSWORD
-          value: "admin123"
-        - name: GITEA_ADMIN_EMAIL
-          value: "admin@gitea.local"
         - name: USER_UID
           value: "1000"
         - name: USER_GID

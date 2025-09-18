@@ -1,26 +1,34 @@
 ---
 
-- name: Copy cloudNative folder to k3s-server
-  copy:
-    src: "{{ playbook_dir }}/../../cloudNative"
-    dest: /home/ubuntu/cloudNative
-    owner: root
-    group: root
-    mode: 0755
+- name: Sync cloudNative folder to k3s-server
+  synchronize:
+    src: "{{ playbook_dir }}/../../cloudNative/"
+    dest: /home/ubuntu/cloudNative/
+    rsync_opts:
+      - "--chown=ubuntu:ubuntu"
   when: inventory_hostname == "k3s-server"
+  become: false
+
 
 - name: Ensure /mnt/gitea-data exists on all nodes
   file:
     path: /mnt/gitea-data
     state: directory
-    owner: root
-    group: root
+    owner: 1000
+    group: 1000
     mode: 0777
+- name: Recursively fix ownership of gitea data directory
+  command: chown -R 1000:1000 /mnt/gitea-data
+  become: yes
 
 - name: Ensure /mnt/keycloak exists on all nodes
   file:
-    path: /mnt/keycloak
+    path: /mnt/keycloak-data
     state: directory
-    owner: root
-    group: root
+    owner: 1000
+    group: 1000
     mode: 0777
+    
+- name: Recursively fix ownership of keycloak data directory
+  command: chown -R 1000:1000 /mnt/keycloak-data
+  become: yes

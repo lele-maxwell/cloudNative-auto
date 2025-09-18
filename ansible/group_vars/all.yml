@@ -20,4 +20,4 @@ prepull_images:
   - drone/drone:2
   - drone/drone-runner-kube:1.0.0-rc.5
   - gitea/gitea:1.22.3
-  
+  - gitea/gitea:1.22.3-rootless

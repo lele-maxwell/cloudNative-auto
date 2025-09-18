@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPTS_DIR="/home/maxwell/projects/crash_k8s/cloudNative-auto/cloudNative/srcipts-auto"
+SCRIPTS_DIR="/home/ubuntu/cloudNative/srcipts-auto"
 
 # List scripts in the correct order
 SCRIPTS=(
