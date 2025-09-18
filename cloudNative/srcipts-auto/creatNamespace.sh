@@ -21,11 +21,11 @@ log() { echo -e "\n==> $*"; }
 
 create_namespace() {
   local ns="$1"
-  if kubectl get namespace "$ns" >/dev/null 2>&1; then
+  if k3s kubectl get namespace "$ns" >/dev/null 2>&1; then
     log "Namespace '$ns' already exists. Skipping..."
   else
     log "Creating namespace '$ns'..."
-    kubectl create namespace "$ns"
+    k3s kubectl create namespace "$ns"
   fi
 }
 

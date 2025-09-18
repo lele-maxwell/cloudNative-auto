@@ -17,7 +17,7 @@ REDIS_IMAGE="$LOCAL_REGISTRY/redis:7.2.7-alpine"
 log() { echo -e "\n==> $*"; }
 
 # === 1. Create namespace ===
-kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+k3s kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
 
 # === 2. Prepare manifests ===
 mkdir -p "$MANIFESTS_DIR"
@@ -32,20 +32,20 @@ sed -i "s#ghcr.io/dexidp/dex:.*#$DEX_IMAGE#g" "$MANIFESTS_DIR/install.yaml"
 sed -i "s#public.ecr.aws/docker/library/redis:.*#$REDIS_IMAGE#g" "$MANIFESTS_DIR/install.yaml"
 
 # === 4. Install ArgoCD ===
-kubectl apply -n "$NAMESPACE" -f "$MANIFESTS_DIR/install.yaml"
+k3s kubectl apply -n "$NAMESPACE" -f "$MANIFESTS_DIR/install.yaml"
 
 # === 5. Wait for pods ===
-kubectl wait --for=condition=Available deployment --all -n "$NAMESPACE" --timeout=600s
+k3s kubectl wait --for=condition=Available deployment --all -n "$NAMESPACE" --timeout=600s
 
 # === 6. Print admin password ===
 log "ArgoCD Admin password:"
-kubectl -n "$NAMESPACE" get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d; echo
+k3s kubectl -n "$NAMESPACE" get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d; echo
 
 # === 7. Expose ArgoCD Server (NodePort) ===
-kubectl patch svc argocd-server -n "$NAMESPACE" -p '{"spec": {"type": "NodePort"}}'
+k3s kubectl patch svc argocd-server -n "$NAMESPACE" -p '{"spec": {"type": "NodePort"}}'
 
 # === 8. Create GitOps Application ===
 log "Creating GitOps Application..."
-kubectl apply -f /home/ubuntu/cloudNative/infra/gitops/argocd/application.yaml
+k3s kubectl apply -f /home/ubuntu/cloudNative/infra/gitops/argocd/application.yaml
 
 log "✅ Offline ArgoCD installation complete with GitOps Application!"

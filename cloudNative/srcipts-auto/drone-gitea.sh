@@ -20,7 +20,7 @@ DRONE_SECRET_FILE="/home/ubuntu/cloudNative/infra/gitops/drone/drone-secret.yaml
 # 1️⃣ Wait until Gitea is ready
 # ============================================================
 echo "⏳ Waiting for Gitea to be ready..."
-kubectl -n "$GITEA_NAMESPACE" wait --for=condition=ready pod -l app=gitea --timeout=180s
+k3s kubectl -n "$GITEA_NAMESPACE" wait --for=condition=ready pod -l app=gitea --timeout=180s
 echo "✅ Gitea pod is ready"
 
 # ============================================================
@@ -67,11 +67,11 @@ echo "✅ Updated manifest: $DRONE_SECRET_FILE"
 # ============================================================
 # 5️⃣ Apply the secret live to Kubernetes
 # ============================================================
-kubectl -n "$DRONE_NAMESPACE" create secret generic drone-gitea-secret \
+k3s kubectl -n "$DRONE_NAMESPACE" create secret generic drone-gitea-secret \
   --from-literal=DRONE_GITEA_CLIENT_ID="$CLIENT_ID" \
   --from-literal=DRONE_GITEA_CLIENT_SECRET="$CLIENT_SECRET" \
   --from-literal=DRONE_RPC_SECRET="$DRONE_RPC_SECRET" \
-  --dry-run=client -o yaml | kubectl apply -f -
+  --dry-run=client -o yaml | k3s kubectl apply -f -
 
 echo "✅ Applied Drone secret into Kubernetes namespace $DRONE_NAMESPACE"
 echo "🎉 Drone <-> Gitea integration setup complete!"
