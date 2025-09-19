@@ -5,12 +5,18 @@ metadata:
   namespace: cnpg-sys
 spec:
   instances: 1
-  imageName: registry.local:5000/postgresql:16.2
+  imageName: registry.local:5000/cloudnative-pg/postgresql:16.2
+  
   bootstrap:
     initdb:
       database: mydatabase
       owner: postgres
       secret:
         name: db-credentials
+  
+  # This ensures your secret is used for the PostgreSQL superuser
+  superuserSecret:
+    name: db-credentials
+  
   storage:
     size: 1Gi

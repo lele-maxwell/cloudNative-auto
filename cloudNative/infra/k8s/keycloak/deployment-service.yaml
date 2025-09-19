@@ -13,9 +13,7 @@ spec:
       labels:
         app: keycloak
     spec:
-      # Pod-level securityContext
-      securityContext:
-        fsGroup: 1000
+      # Use initContainer to fix permissions
       initContainers:
         - name: fix-permissions
           image: busybox:1.35
@@ -29,14 +27,11 @@ spec:
             - name: keycloak-data
               mountPath: /opt/keycloak/data
           securityContext:
-            runAsUser: 0
+            runAsUser: 0  # Run as root to change ownership
       containers:
         - name: keycloak
           image: registry.local:5000/keycloak/keycloak:24.0.5
-          args:
-            - "start"
-            - "--import-realm"
-            - "--optimized"
+          args: ["start-dev"]
           env:
             - name: KEYCLOAK_ADMIN
               value: admin
@@ -51,20 +46,16 @@ spec:
           volumeMounts:
             - name: keycloak-data
               mountPath: /opt/keycloak/data
-            - name: keycloak-import
-              mountPath: /opt/keycloak/import
+          # Explicitly set security context for Keycloak container
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
+            fsGroup: 1000
       volumes:
         - name: keycloak-data
           hostPath:
             path: /mnt/keycloak-data
             type: DirectoryOrCreate
-        - name: keycloak-import
-          hostPath:
-            path: /mnt/keycloak-import
-            type: Directory
 ---
 apiVersion: v1
 kind: Service
@@ -76,22 +67,4 @@ spec:
     app: keycloak
   ports:
     - port: 80
-      targetPort: 8080
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: keycloak-ingress
-  namespace: myapp
-spec:
-  rules:
-    - host: keycloak.local
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: keycloak
-                port:
-                  number: 80
+      targetPort: 8080⏎
