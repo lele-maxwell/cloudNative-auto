@@ -12,7 +12,7 @@ provider "null" {}
 
 # Host connection info (host = machine where Multipass is installed)
 variable "host_user" { default = "maxwell" }
-variable "host_ip"   { default = "192.168.1.115" }
+variable "host_ip"   { default = "192.168.0.150" }
 
 # VMs to create: name -> specs
 variable "vm_specs" {

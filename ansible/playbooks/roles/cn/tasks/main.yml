@@ -32,3 +32,52 @@
 - name: Recursively fix ownership of keycloak data directory
   command: chown -R 1000:1000 /mnt/keycloak-data
   become: yes
+
+- name: Create gitops namespace
+  kubernetes.core.k8s:
+    name: gitops
+    api_version: v1
+    kind: Namespace
+    state: present
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+  when: inventory_hostname == "k3s-server"
+  become: yes
+
+- name: Add gitea helm repo
+  ansible.builtin.command: helm repo add gitea-charts https://dl.gitea.io/charts/
+  become: yes
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+  register: helm_repo_result
+  ignore_errors: yes   # safely ignore if repo already exists
+  changed_when: "'gitea-charts' not in helm_repo_result.stdout"
+  when: inventory_hostname == "k3s-server"
+
+- name: Update helm repos
+  ansible.builtin.command: helm repo update
+  become: yes
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+  when: inventory_hostname == "k3s-server"
+
+- name: Install gitea with helm
+  ansible.builtin.command: >
+    helm install gitea gitea-charts/gitea
+    --namespace gitops
+    --set gitea.admin.username=admin
+    --set gitea.admin.password=admin123
+    --set gitea.admin.email=admin@gitea.local
+    --set ingress.enabled=true
+    --set ingress.hosts[0].host="gitea.local"
+    --set ingress.hosts[0].paths[0].path="/"
+    --set postgresql-ha.postgresql.image.registry="public.ecr.aws"
+    --set postgresql-ha.postgresql.image.repository="bitnami/postgresql-repmgr"
+    --set postgresql-ha.postgresql.image.tag="latest"
+    --set global.security.allowInsecureImages=true
+  become: yes
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+  register: helm_install_result
+  ignore_errors: yes
+  changed_when: "'already exists' not in helm_install_result.stderr"
+  when: inventory_hostname == "k3s-server"

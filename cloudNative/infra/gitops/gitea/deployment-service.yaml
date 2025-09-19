@@ -28,6 +28,34 @@ spec:
           value: "1000"
         - name: USER_GID
           value: "1000"
+        - name: GITEA__INSTALL__DB_TYPE
+          value: "sqlite3"
+        - name: GITEA__INSTALL__DB_PATH
+          value: "/data/gitea/gitea.db"
+        - name: GITEA__INSTALL__ROOT_URL
+          value: "http://gitea.local/"
+        - name: GITEA__INSTALL__APP_NAME
+          value: "Gitea"
+        - name: GITEA__INSTALL__RUN_USER
+          value: "git"
+        - name: GITEA__INSTALL__RUN_MODE
+          value: "prod"
+        - name: GITEA__INSTALL__ADMIN_NAME
+          value: "admin"
+        - name: GITEA__INSTALL__ADMIN_PASSWD
+          value: "admin123"
+        - name: GITEA__INSTALL__ADMIN_EMAIL
+          value: "admin@gitea.local"
+        - name: GITEA__INSTALL__INSTALL_LOCK
+          value: "true"
+        - name: GITEA__SERVICE__DISABLE_REGISTRATION
+          value: "true"
+        - name: GITEA__SERVICE__REGISTER_EMAIL_CONFIRM
+          value: "false"
+        - name: GITEA__SERVICE__ENABLE_CAPTCHA
+          value: "false"
+        - name: GITEA__SERVICE__REQUIRE_SIGNIN_VIEW
+          value: "false"
         volumeMounts:
         - name: gitea-data
           mountPath: /data

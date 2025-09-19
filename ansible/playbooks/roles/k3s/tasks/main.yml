@@ -94,6 +94,15 @@
     mode: '0600'
   become: true
 
+- name: Set permissions for k3s.yaml
+  file:
+    path: /etc/rancher/k3s/k3s.yaml
+    owner: ubuntu
+    group: ubuntu
+    mode: '0644'
+  when: inventory_hostname == "k3s-server"
+  become: true
+
 # -----------------------------
 # 3️⃣ Agent setup
 # -----------------------------

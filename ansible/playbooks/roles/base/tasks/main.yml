@@ -9,9 +9,43 @@
 
 - name: Install base packages
   apt:
-    name: [ curl, ca-certificates, apt-transport-https, gnupg, chrony, jq, rsync ]
+    name: [ curl, ca-certificates, apt-transport-https, gnupg, chrony, jq, rsync, python3-pip ]
     state: present
   become: yes
+
+- name: Install Kubernetes Python client
+  pip:
+    name:
+      - kubernetes
+      - openshift
+    executable: pip3
+  become: yes
+  when: inventory_hostname == "k3s-server"
+
+- name: Add Helm GPG key
+  shell: |
+    curl -fsSL https://packages.buildkite.com/helm-linux/helm-debian/gpgkey | gpg --dearmor | sudo tee /usr/share/keyrings/helm.gpg > /dev/null
+  args:
+    creates: /usr/share/keyrings/helm.gpg
+  become: true
+
+- name: Add Helm repository
+  copy:
+    dest: /etc/apt/sources.list.d/helm-stable-debian.list
+    content: |
+      deb [signed-by=/usr/share/keyrings/helm.gpg] https://packages.buildkite.com/helm-linux/helm-debian/any/ any main
+  become: true
+
+- name: Update apt cache (for Helm)
+  apt:
+    update_cache: yes
+  become: true
+
+- name: Install Helm
+  apt:
+    name: helm
+    state: present
+  become: true
 
 - name: Ensure ubuntu user exists
   user:
@@ -57,8 +91,8 @@
     marker: "# {mark} ANSIBLE MANAGED BLOCK for K3s Services"
     block: |
       {{ hostvars['k3s-server']['ansible_host'] }} {{ registry_host }}
-      {{ hostvars['k3s-server']['ansible_host'] }} gitea.local
-      {{ hostvars['k3s-server']['ansible_host'] }} keycloak.local
-      {{ hostvars['k3s-server']['ansible_host'] }} drone.local
-      {{ hostvars['k3s-server']['ansible_host'] }} argocd.local
-      {{ hostvars['k3s-server']['ansible_host'] }} linkerd.local
+      {{ hostvars['k3s-agent1']['ansible_host'] }} gitea.local
+      {{ hostvars['k3s-agent1']['ansible_host'] }} keycloak.local
+      {{ hostvars['k3s-agent1']['ansible_host'] }} drone.local
+      {{ hostvars['k3s-agent1']['ansible_host'] }} argocd.local
+      {{ hostvars['k3s-agent1']['ansible_host'] }} linkerd.local
