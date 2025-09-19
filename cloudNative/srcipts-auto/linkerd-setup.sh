@@ -9,7 +9,7 @@ LINKERD_NS="linkerd"
 VIZ_NS="linkerd-viz"
 MYAPP_NS="myapp"
 KUBECTL="k3s kubectl"
-LINKERD_INGRESS_MANIFEST="/home/ubuntu/cloudNative/infra/k8s/linkerd/linkerd-ingress.yaml"
+LINKERD_INGRESS_MANIFEST="/home/ubuntu/cloudNative/infra/gitops/linkerd/linkerd-ingress.yaml"
 
 log() { echo -e "\n==> $*"; }
 

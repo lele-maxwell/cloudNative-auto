@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: "http://gitea.local/gitops-repo.git"
+    repoURL: "http://gitea.local/admin/infra/src/branch/main/k8s/app"
     targetRevision: HEAD
     path: manifests
   destination:
