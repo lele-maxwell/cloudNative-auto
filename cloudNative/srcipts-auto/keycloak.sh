@@ -45,6 +45,8 @@ ensure_dir "$KEYCLOAK_IMPORT"
 # =========================
 log "Copying realm JSON to import directory..."
 cp -f "$MANIFEST_DIR/myrealm.json" "$REALM_JSON"
+sudo chown 1000:1000 "$REALM_JSON"
+sudo chmod 644 "$REALM_JSON"
 
 # =========================
 # 3️⃣ Apply Keycloak manifests

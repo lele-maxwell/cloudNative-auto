@@ -74,6 +74,9 @@
     --set postgresql-ha.postgresql.image.repository="bitnami/postgresql-repmgr"
     --set postgresql-ha.postgresql.image.tag="latest"
     --set global.security.allowInsecureImages=true
+    --set gitea.config.server.DISABLE_HTTP_GIT=false # Explicitly enable HTTP Git
+    --set gitea.config.server.EXTERNAL_URL="http://gitea.local" # Explicitly set external URL
+    --set gitea.config.server.HTTP_PORT=3000 # Explicitly set HTTP port
   become: yes
   environment:
     KUBECONFIG: /etc/rancher/k3s/k3s.yaml

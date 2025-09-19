@@ -18,7 +18,7 @@ spec:
       serviceAccountName: drone-runner
       containers:
         - name: drone-runner-kube
-          image: registry.local:5000/drone/drone-runner-kube:1.0.0-rc.5
+          image: registry.local:5000/drone-runner-kube:1.0.0-rc.5
           imagePullPolicy: IfNotPresent
           env:
             - name: DRONE_RPC_PROTO

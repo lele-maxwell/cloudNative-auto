@@ -17,12 +17,12 @@ spec:
     spec:
       # Keep hostAliases for internal pod DNS resolution
       hostAliases:
-      - ip: "10.43.167.3"        # replace with the ClusterIP of the Drone service
+      - ip: "10.223.54.8"        # replace with the ClusterIP of the Drone service
         hostnames:
         - "drone.local"
       containers:
       - name: drone
-        image: registry.local:5000/drone/drone:2
+        image: registry.local:5000/drone:2
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 80
