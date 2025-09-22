@@ -5,7 +5,7 @@
 ############################################################
 
 HOST_USER="maxwell"
-HOST_IP="192.168.0.150"
+HOST_IP="192.168.1.115"
 VM_NAMES=("k3s-server" "k3s-agent1")
 KEY_PATH="/home/ubuntu/.ssh/mgmt_id"
 

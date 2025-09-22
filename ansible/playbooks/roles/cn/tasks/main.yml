@@ -62,7 +62,7 @@
 
 - name: Install gitea with helm
   ansible.builtin.command: >
-    helm install gitea gitea-charts/gitea
+    helm upgrade --install gitea gitea-charts/gitea
     --namespace gitops
     --set gitea.admin.username=admin
     --set gitea.admin.password=admin123
@@ -70,13 +70,18 @@
     --set ingress.enabled=true
     --set ingress.hosts[0].host="gitea.local"
     --set ingress.hosts[0].paths[0].path="/"
-    --set postgresql-ha.postgresql.image.registry="public.ecr.aws"
+    --set postgresql-ha.postgresql.image.registry="docker.io"
     --set postgresql-ha.postgresql.image.repository="bitnami/postgresql-repmgr"
     --set postgresql-ha.postgresql.image.tag="latest"
-    --set global.security.allowInsecureImages=true
-    --set gitea.config.server.DISABLE_HTTP_GIT=false # Explicitly enable HTTP Git
-    --set gitea.config.server.EXTERNAL_URL="http://gitea.local" # Explicitly set external URL
-    --set gitea.config.server.HTTP_PORT=3000 # Explicitly set HTTP port
+    --set postgresql-ha.postgresql.livenessProbe.command[0]="/bin/bash"
+    --set postgresql-ha.postgresql.livenessProbe.command[1]="-c"
+    --set postgresql-ha.postgresql.livenessProbe.command[2]=". /opt/bitnami/scripts/libpostgresql.sh; . /opt/bitnami/scripts/librepmgr.sh; postgresql_enable_nss_wrapper; /opt/bitnami/repmgr/bin/repmgr_check_status"
+    --set postgresql-ha.postgresql.readinessProbe.command[0]="/bin/bash"
+    --set postgresql-ha.postgresql.readinessProbe.command[1]="-c"
+    --set postgresql-ha.postgresql.readinessProbe.command[2]="if [[ $(PGPASSWORD=\"$POSTGRESQL_PASSWORD\" psql -w -U \"$POSTGRESQL_USERNAME\" -d $POSTGRESQL_DATABASE -h 127.0.0.1 -p \"$POSTGRESQL_PORT_NUMBER\" -tA -c \"SELECT 1\" 2> /dev/null || true) = 1 ]]; then . /opt/bitnami/scripts/libpostgresql.sh; . /opt/bitnami/scripts/librepmgr.sh; postgresql_enable_nss_wrapper; /opt/bitnami/repmgr/bin/repmgr_check_status; else echo \"connection to database failed\"; exit 1; fi"
+    --set gitea.config.server.DISABLE_HTTP_GIT=false
+    --set gitea.config.server.EXTERNAL_URL="http://gitea.local"
+    --set gitea.config.server.HTTP_PORT=3000
   become: yes
   environment:
     KUBECONFIG: /etc/rancher/k3s/k3s.yaml
