@@ -9,7 +9,6 @@
   when: inventory_hostname == "k3s-server"
   become: false
 
-
 - name: Ensure /mnt/gitea-data exists on all nodes
   file:
     path: /mnt/gitea-data
@@ -17,11 +16,12 @@
     owner: 1000
     group: 1000
     mode: 0777
+
 - name: Recursively fix ownership of gitea data directory
   command: chown -R 1000:1000 /mnt/gitea-data
   become: yes
 
-- name: Ensure /mnt/keycloak exists on all nodes
+- name: Ensure /mnt/keycloak-data exists on all nodes
   file:
     path: /mnt/keycloak-data
     state: directory
@@ -60,7 +60,7 @@
     KUBECONFIG: /etc/rancher/k3s/k3s.yaml
   when: inventory_hostname == "k3s-server"
 
-- name: Install gitea with helm
+- name: Install gitea with helm (clean version)
   ansible.builtin.command: >
     helm upgrade --install gitea gitea-charts/gitea
     --namespace gitops
@@ -70,15 +70,7 @@
     --set ingress.enabled=true
     --set ingress.hosts[0].host="gitea.local"
     --set ingress.hosts[0].paths[0].path="/"
-    --set postgresql-ha.postgresql.image.registry="docker.io"
-    --set postgresql-ha.postgresql.image.repository="bitnami/postgresql-repmgr"
-    --set postgresql-ha.postgresql.image.tag="latest"
-    --set postgresql-ha.postgresql.livenessProbe.command[0]="/bin/bash"
-    --set postgresql-ha.postgresql.livenessProbe.command[1]="-c"
-    --set postgresql-ha.postgresql.livenessProbe.command[2]=". /opt/bitnami/scripts/libpostgresql.sh; . /opt/bitnami/scripts/librepmgr.sh; postgresql_enable_nss_wrapper; /opt/bitnami/repmgr/bin/repmgr_check_status"
-    --set postgresql-ha.postgresql.readinessProbe.command[0]="/bin/bash"
-    --set postgresql-ha.postgresql.readinessProbe.command[1]="-c"
-    --set postgresql-ha.postgresql.readinessProbe.command[2]="if [[ $(PGPASSWORD=\"$POSTGRESQL_PASSWORD\" psql -w -U \"$POSTGRESQL_USERNAME\" -d $POSTGRESQL_DATABASE -h 127.0.0.1 -p \"$POSTGRESQL_PORT_NUMBER\" -tA -c \"SELECT 1\" 2> /dev/null || true) = 1 ]]; then . /opt/bitnami/scripts/libpostgresql.sh; . /opt/bitnami/scripts/librepmgr.sh; postgresql_enable_nss_wrapper; /opt/bitnami/repmgr/bin/repmgr_check_status; else echo \"connection to database failed\"; exit 1; fi"
+    --set ingress.hosts[0].paths[0].pathType=Prefix
     --set gitea.config.server.DISABLE_HTTP_GIT=false
     --set gitea.config.server.EXTERNAL_URL="http://gitea.local"
     --set gitea.config.server.HTTP_PORT=3000

@@ -23,9 +23,9 @@ echo "➡️ Deploying Drone Runner..."
 k3s kubectl apply -f "$BASE_PATH/runner-deployment.yaml"
 
 echo "➡️ Waiting for Drone Server pods to be ready..."
-k3s kubectl -n "$NAMESPACE" wait --for=condition=ready pod -l app=drone-server --timeout=180s
+k3s kubectl -n "$NAMESPACE" wait --for=condition=ready pod -l app=drone --timeout=3600s
 
 echo "➡️ Waiting for Drone Runner pods to be ready..."
-k3s kubectl -n "$NAMESPACE" wait --for=condition=ready pod -l app=drone-runner --timeout=180s
+k3s kubectl -n "$NAMESPACE" wait --for=condition=ready pod -l app=drone-runner-kube --timeout=360s
 
 echo "✅ Drone Deployment Complete!"
