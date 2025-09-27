@@ -23,8 +23,8 @@ highlight() { echo -e "${BLUE}[HIGHLIGHT]${NC} $1"; }
 # Deploy Keycloak
 deploy_keycloak() {
     log "Deploying Keycloak..."
-    DEPLOYMENT_FILE="/home/ubuntu/cloudNative/infra/k8s/app/deployment-service.yaml"
-    INGRESS_FILE="/home/ubuntu/cloudNative/infra/k8s/app/ingress.yaml"
+    DEPLOYMENT_FILE="/home/ubuntu/cloudNative/infra/k8s/keycloak/deployment-service.yaml"
+    INGRESS_FILE="/home/ubuntu/cloudNative/infra/k8s/keycloak/ingress.yaml"
 
     if [ ! -f "$DEPLOYMENT_FILE" ]; then
         error "Deployment file not found: $DEPLOYMENT_FILE"

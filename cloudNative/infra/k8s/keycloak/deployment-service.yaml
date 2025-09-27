@@ -13,49 +13,19 @@ spec:
       labels:
         app: keycloak
     spec:
-      # Use initContainer to fix permissions
-      initContainers:
-        - name: fix-permissions
-          image: busybox:1.35
-          command:
-            - sh
-            - -c
-            - |
-              chown -R 1000:1000 /opt/keycloak/data
-              chmod -R 755 /opt/keycloak/data
-          volumeMounts:
-            - name: keycloak-data
-              mountPath: /opt/keycloak/data
-          securityContext:
-            runAsUser: 0  # Run as root to change ownership
+      securityContext:       # Pod-level security context
+        fsGroup: 1000
       containers:
         - name: keycloak
           image: registry.local:5000/keycloak/keycloak:24.0.5
-          args: ["start-dev"]
-          env:
-            - name: KEYCLOAK_ADMIN
-              value: admin
-            - name: KEYCLOAK_ADMIN_PASSWORD
-              value: admin123
-            - name: KC_HOSTNAME
-              value: keycloak.local
-            - name: KC_HOSTNAME_STRICT
-              value: "false"
           ports:
             - containerPort: 8080
-          volumeMounts:
-            - name: keycloak-data
-              mountPath: /opt/keycloak/data
-          # Explicitly set security context for Keycloak container
-          securityContext:
-            runAsUser: 1000
-            runAsGroup: 1000
-            fsGroup: 1000
-      volumes:
-        - name: keycloak-data
-          hostPath:
-            path: /mnt/keycloak-data
-            type: DirectoryOrCreate
+          env:
+            - name: KEYCLOAK_USER
+              value: "admin"
+            - name: KEYCLOAK_PASSWORD
+              value: "admin123"
+
 ---
 apiVersion: v1
 kind: Service
@@ -66,5 +36,28 @@ spec:
   selector:
     app: keycloak
   ports:
-    - port: 80
-      targetPort: 8080⏎
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080   # ✅ Make sure this is a number, no extra characters
+  type: ClusterIP
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: keycloak-ingress
+  namespace: myapp
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+spec:
+  rules:
+    - host: keycloak.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: keycloak
+                port:
+                  number: 8080
